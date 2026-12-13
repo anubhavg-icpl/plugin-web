@@ -32,10 +32,7 @@ export function ArchNodeComponent({ data, selected }: NodeProps<ArchNodeType>) {
       />
       <div className="flex items-center gap-1.5">
         <Icon className="size-3.5 shrink-0" style={{ color: meta.accent }} strokeWidth={2} />
-        <span
-          className="text-[10px] font-semibold uppercase tracking-wider"
-          style={{ color: meta.accent }}
-        >
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-fg-muted">
           {meta.label}
         </span>
       </div>
