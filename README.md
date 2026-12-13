@@ -1,16 +1,16 @@
 # plugin-web
 
-**The web-only plugin platform** — a Backstage-inspired extension-tree microkernel, harness-first plugin development workflow, and component-based UI (`uistacks.dev` tokens + React 19 + Tailwind CSS v4). Zero backend required.
+**The web-only plugin platform** — a Backstage-inspired extension-tree microkernel, harness-first plugin development workflow, component-based UI (`uistacks.dev` tokens + React 19 + Tailwind CSS v4), runtime browser ESM plugin hot-loading, and a **100% Bun-only** monorepo. Zero backend required.
 
 ## Architecture
 
 See [`docs/architecture.md`](docs/architecture.md) and [`docs/adr/README.md`](docs/adr/README.md).
 
 - **`packages/frontend-plugin-api`** — Public Plugin SDK (`createFrontendPlugin`, Blueprints, `ApiRef` DI, `RouteRef`, `ConfigReader`)
-- **`packages/frontend-app-api`** — Microkernel runtime (`resolveAppTree`, `ApiRegistry`, `RouteBinder`, browser-only default APIs, `PluginErrorBoundary`)
-- **`packages/plugin-harness`** — Standalone plugin dev harness & automated test harness (`createPluginTestHarness`, `renderInTestApp`)
+- **`packages/frontend-app-api`** — Microkernel runtime (`resolveAppTree`, `ApiRegistry`, `RouteBinder`, browser-only default APIs, runtime browser ESM loader, `PluginErrorBoundary`)
+- **`packages/plugin-harness`** — Standalone plugin dev harness & automated test harness (`createPluginTestHarness`, `createExtensionTester`, `renderInTestApp`)
 - **`packages/ui-kit`** — Shared design tokens & UI Stacks-derived components (the single UI dependency for all plugins)
-- **`packages/app`** — Production web host shell (plug-and-play plugin discovery, sidebar, routing, command palette, error boundaries)
+- **`packages/app`** — Production web host shell (plug-and-play plugin registry, live runtime ESM hot-mounting, sidebar, routing, command palette, error boundaries)
 - **`plugins/*`** — Plug-and-play feature plugins (`welcome`, `diagram-canvas`, `markdown-visualizer`, `platform-inspector`)
 
 ## Agent Skills
@@ -21,14 +21,14 @@ Bundled under `.agents/skills/` (auto-discovered by Pi and Agent Skills-compatib
 - `uistacks` — UI Stacks (`uistacks.dev`) React 19 + Tailwind v4 + Motion component workflow
 - `impeccable` — Frontend design quality, polish, and anti-slop review vocabulary
 
-## Commands
+## Commands (Bun-only)
 
 ```sh
-npm install
-npm run typecheck           # Strict TypeScript check across all workspaces
-npm test                    # Vitest suite across SDK, harness, and plugins
-npm run harness -- welcome  # Develop any single plugin in isolation
-npm run dev                 # Run the full host application
-npm run build               # Production static SPA build (zero backend)
-npm run create-plugin foo   # Scaffold a new plug-and-play plugin package
+bun install                            # Install workspaces using bun.lock
+bun run typecheck                      # Strict TypeScript check across all workspaces
+bun run test                           # Vitest + happy-dom suite across SDK, harness, and plugins
+bun run harness -- diagram-canvas      # Develop any single plugin in isolation
+bun run dev                            # Run the full web host application
+bun run build                          # Production static SPA build (zero backend)
+bun run create-plugin -- my-plugin     # Scaffold a new plug-and-play plugin package
 ```

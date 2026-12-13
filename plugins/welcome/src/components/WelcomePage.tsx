@@ -151,11 +151,11 @@ export function WelcomePage() {
         <div className="mt-4 grid grid-cols-1 gap-3 text-[13px] text-fg-muted md:grid-cols-3">
           <div className="rounded-xl bg-subtle p-3">
             <div className="font-medium text-fg">1. Scaffold</div>
-            <code className="mt-1 block text-[12px]">npm run create-plugin -- my-tool</code>
+            <code className="mt-1 block text-[12px]">bun run create-plugin -- my-tool</code>
           </div>
           <div className="rounded-xl bg-subtle p-3">
             <div className="font-medium text-fg">2. Develop in Harness</div>
-            <code className="mt-1 block text-[12px]">npm run harness -- my-tool</code>
+            <code className="mt-1 block text-[12px]">bun run harness -- my-tool</code>
           </div>
           <div className="rounded-xl bg-subtle p-3">
             <div className="font-medium text-fg">3. Plug &amp; Play</div>

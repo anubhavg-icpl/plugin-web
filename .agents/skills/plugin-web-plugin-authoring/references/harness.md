@@ -5,7 +5,7 @@ The harness lets you develop and verify a plugin without the real host shell.
 ## Standalone dev harness
 
 ```sh
-npm run harness -- markdown-visualizer
+bun run harness -- markdown-visualizer
 ```
 
 Opens Vite with **only** the chosen plugin mounted plus the harness chrome: plugin list, extension-tree inspector, API registry viewer, mock API editor, route tester, light/dark toggle.

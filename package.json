@@ -2,23 +2,25 @@
   "name": "plugin-web",
   "version": "0.1.0",
   "private": true,
-  "description": "The gold standard for web-only plugin systems: Backstage-inspired microkernel, harness-first plugin development, component-based UI.",
+  "description": "The gold standard for web-only plugin systems: Backstage-inspired microkernel, harness-first plugin development, component-based UI, Bun-only toolchain.",
   "type": "module",
+  "packageManager": "bun@1.4.5",
   "engines": {
-    "node": ">=22.12.0"
+    "bun": ">=1.2.0"
   },
   "workspaces": [
     "packages/*",
     "plugins/*"
   ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
-    "dev": "npm run dev --workspace @plugin-web/app",
-    "harness": "node scripts/harness.mjs",
-    "create-plugin": "node scripts/create-plugin.mjs",
-    "lint": "tsc -b tsconfig.json"
+    "preinstall": "bun scripts/enforce-bun.mjs",
+    "build": "bun --bun --filter '*' build",
+    "typecheck": "bun --bun --filter '*' typecheck",
+    "test": "bun --bun --filter '*' test",
+    "dev": "bun --bun --filter @plugin-web/app dev",
+    "preview": "bun --bun --filter @plugin-web/app preview",
+    "harness": "bun scripts/harness.mjs",
+    "create-plugin": "bun scripts/create-plugin.mjs"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
@@ -28,8 +30,8 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "jsdom": "^31.2.0",
-    "typescript": "^5.9.3",
+    "happy-dom": "^21.0.4",
+    "typescript": "5.9.3",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
   },

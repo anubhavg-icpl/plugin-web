@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,8 +7,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const rawName = process.argv[2];
 
 if (!rawName || rawName === '--help' || rawName === '-h') {
-  console.log('Usage: npm run create-plugin -- <plugin-id>');
-  console.log('Example: npm run create-plugin -- notes-board');
+  console.log('Usage: bun run create-plugin -- <plugin-id>');
+  console.log('Example: bun run create-plugin -- notes-board');
   process.exit(rawName ? 0 : 1);
 }
 
@@ -57,17 +57,17 @@ const files = {
         test: 'vitest run',
       },
       dependencies: {
-        '@plugin-web/frontend-plugin-api': '*',
-        '@plugin-web/ui-kit': '*',
+        '@plugin-web/frontend-plugin-api': 'workspace:*',
+        '@plugin-web/ui-kit': 'workspace:*',
         'lucide-react': '^1.91.0',
         react: '^19.3.1',
         'react-dom': '^19.3.1',
       },
       devDependencies: {
-        '@plugin-web/plugin-harness': '*',
+        '@plugin-web/plugin-harness': 'workspace:*',
         '@testing-library/jest-dom': '^6.9.1',
         '@testing-library/react': '^16.3.3',
-        jsdom: '^31.2.0',
+        'happy-dom': '^21.0.4',
       },
     },
     null,
@@ -91,8 +91,9 @@ const files = {
 
 export default defineConfig({
   test: {
-    environment: 'jsdom',
+    environment: 'happy-dom',
     globals: true,
+    setupFiles: ['../../scripts/vitest.setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.{test,spec}.{ts,tsx}'],
   },
 });
@@ -139,7 +140,7 @@ export function ${pascal}Page() {
       <Card>
         <CardHeader
           title="Ready to build"
-          description="Develop this plugin in isolation via npm run harness -- ${id}."
+          description="Develop this plugin in isolation via bun run harness -- ${id}."
         />
       </Card>
     </PageShell>
@@ -215,7 +216,7 @@ for (const [relPath, content] of Object.entries(files)) {
 
 console.log(`Scaffolded plugin "@plugin-web/plugin-${id}" at plugins/${id}`);
 console.log('Next steps:');
-console.log('  1. npm install');
-console.log(`  2. npm run harness -- ${id}`);
-console.log(`  3. npm test --workspace @plugin-web/plugin-${id}`);
+console.log('  1. bun install');
+console.log(`  2. bun run harness -- ${id}`);
+console.log(`  3. bun --bun --filter @plugin-web/plugin-${id} test`);
 console.log('  4. Register it in packages/app/src/plugins.ts when ready.');

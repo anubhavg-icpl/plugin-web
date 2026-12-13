@@ -48,9 +48,9 @@ The host never imports a plugin's internals; it only reads the resolved tree. A 
 
 All persistence is client-side: `StorageApi` (IndexedDB) for documents, `StorageApi` with a namespaced key for settings, `ConfigApi` for `app-config.json`.
 
-## Development workflow
+## Development workflow (Bun-only)
 
-1. `npm run harness -- <plugin-id>`: mount one plugin in the dev harness with mock APIs + inspector.
+1. `bun run harness -- <plugin-id>`: mount one plugin in the dev harness with mock APIs + inspector.
 2. Tests use `createPluginTestHarness()` from `@plugin-web/plugin-harness`.
-3. `npm run create-plugin <name>` scaffolds a plugin with tests + harness config.
-4. Plug into the app: the host auto-discovers `plugins/*` (see `packages/app/src/plugins.ts`).
+3. `bun run create-plugin -- <name>` scaffolds a plugin with tests + harness config.
+4. Plug into the app: register one line in `packages/app/src/plugins.ts`, or hot-load an external ES module at runtime in **Platform Inspector → Runtime ESM**.
