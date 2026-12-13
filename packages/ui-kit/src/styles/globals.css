@@ -1,6 +1,6 @@
 @import "tailwindcss";
-@source "../../../packages/*/src";
-@source "../../../plugins/*/src";
+@source "../";
+@source "../../../../plugins";
 @import "./tokens.css";
 
 @layer base {
