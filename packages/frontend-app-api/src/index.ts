@@ -11,6 +11,7 @@ export {
   DefaultNotificationApi,
   DefaultEventBusApi,
   DefaultThemeApi,
+  DefaultArtifactCatalogApi,
   createDefaultApiFactories,
   type NotificationEntry,
 } from './apis/defaultApis';

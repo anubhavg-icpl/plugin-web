@@ -1,9 +1,10 @@
 import {
-  createApiRef,
+  appTreeApiRef,
   createApiFactory,
   createConfigReader,
   coreExtensionData,
   type AnyApiFactory,
+  type AppTreeApi,
   type CommandItem,
   type ConfigReader,
   type FrontendPlugin,
@@ -17,17 +18,7 @@ import { createDefaultApiFactories } from './apis/defaultApis';
 import { APP_ROOT_ID, resolveAppTree, type AppTree } from './tree/resolveAppTree';
 import { createRouteResolver, type RouteBindings } from './routing/RouteBinder';
 
-/** Introspection API exposing the resolved extension tree and plugins. @public */
-export interface AppTreeApi {
-  readonly tree: AppTree;
-  readonly plugins: readonly FrontendPlugin[];
-}
-
-/** @public */
-export const appTreeApiRef = createApiRef<AppTreeApi>({
-  id: 'plugin-web.app-tree',
-  description: 'Resolved extension tree & plugin registry',
-});
+export { appTreeApiRef, type AppTreeApi };
 
 /** @public */
 export interface ResolvedRoute {
@@ -104,8 +95,6 @@ export function createApp(options: CreateAppOptions): PluginWebApp {
     apis.register(override);
   }
 
-  apis.register(createApiFactory(appTreeApiRef, { tree, plugins: options.plugins }));
-
   const routeResolver = createRouteResolver(tree, options.routeBindings);
 
   const routes: ResolvedRoute[] = [];
@@ -127,6 +116,22 @@ export function createApp(options: CreateAppOptions): PluginWebApp {
       });
     }
   }
+
+  apis.register(
+    createApiFactory(appTreeApiRef, {
+      tree,
+      plugins: options.plugins,
+      routePaths: routes.map((r) => ({
+        extensionId: r.extensionId,
+        pluginId: r.pluginId,
+        path: r.path,
+        title: r.title,
+      })),
+      get apiIds() {
+        return apis.ids();
+      },
+    }),
+  );
 
   const navItems: ResolvedNavItem[] = [];
   for (const node of tree.root.attachments.get('nav') ?? []) {

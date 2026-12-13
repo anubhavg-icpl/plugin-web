@@ -77,12 +77,19 @@ export {
   eventBusApiRef,
   themeApiRef,
   configApiRef,
+  artifactCatalogApiRef,
+  appTreeApiRef,
   type StorageApi,
   type StorageBucket,
   type NotificationApi,
   type Notification,
   type EventBusApi,
   type ThemeApi,
+  type ArtifactRecord,
+  type ArtifactCatalogApi,
+  type AppTreeNodeInfo,
+  type AppTreeInfo,
+  type AppTreeApi,
 } from './apis/contracts';
 
 // Routing
