@@ -1,0 +1,27 @@
+{
+  "name": "@plugin-web/frontend-plugin-api",
+  "version": "0.1.0",
+  "description": "Public SDK for plugin-web plugins: blueprints, extension wiring, ApiRef DI, RouteRef, ConfigReader.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "jsdom": "^31.2.0"
+  }
+}
