@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 function harnessTargetPlugin(): Plugin {
   const virtualId = 'virtual:harness-target';
@@ -20,7 +21,7 @@ function harnessTargetPlugin(): Plugin {
       const pluginDir = resolve(repoRoot, 'plugins', targetName);
       const entry = resolve(pluginDir, 'src/index.ts');
       const cfgPath = resolve(pluginDir, 'harness.config.ts');
-      const uiKitCss = resolve(repoRoot, 'packages/ui-kit/src/styles/tokens.css');
+      const uiKitCss = resolve(repoRoot, 'packages/ui-kit/src/styles/globals.css');
 
       if (!existsSync(entry)) {
         throw new Error(
@@ -45,7 +46,7 @@ function harnessTargetPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), harnessTargetPlugin()],
+  plugins: [react(), tailwindcss(), harnessTargetPlugin()],
   server: {
     port: 4170,
   },

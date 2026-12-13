@@ -1,0 +1,8 @@
+{
+  "app": {
+    "title": "PluginWeb",
+    "theme": "system",
+    "disabledPlugins": [],
+    "extensions": []
+  }
+}
