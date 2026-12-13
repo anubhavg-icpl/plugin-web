@@ -106,6 +106,7 @@
       "name": "@plugin-web/plugin-diagram-canvas",
       "version": "0.1.0",
       "dependencies": {
+        "@dagrejs/dagre": "^3.1.5",
         "@plugin-web/frontend-plugin-api": "workspace:*",
         "@plugin-web/ui-kit": "workspace:*",
         "@xyflow/react": "^13.1.0",
@@ -192,6 +193,10 @@
     "@babel/types": ["@babel/types@7.29.18", "", { "dependencies": { "@babel/helper-string-parser": "^7.29.17", "@babel/helper-validator-identifier": "^7.29.17" } }, "sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg=="],
 
     "@bcoe/v8-coverage": ["@bcoe/v8-coverage@1.0.2", "", {}, "sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA=="],
+
+    "@dagrejs/dagre": ["@dagrejs/dagre@3.1.5", "", { "dependencies": { "@dagrejs/graphlib": "4.1.0" } }, "sha512-KPbJ8C3/hnevW2itK2B9+xXd8lL6Z6zYqQiMWQ1syhSPSpjP//JOAGPz+jK2aJpfdc6JFAF8gAXIZEohacVJrw=="],
+
+    "@dagrejs/graphlib": ["@dagrejs/graphlib@4.1.0", "", {}, "sha512-7oFU4fumrAOl2Rb2Gj9IjxYPyhZNqBd5upBVy/uYjQ3dRaPBccjmgvEeaWTAcFBemhFzUkv6EvPUhCiYrpZIpg=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 

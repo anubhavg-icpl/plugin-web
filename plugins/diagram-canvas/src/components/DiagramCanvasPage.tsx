@@ -9,6 +9,7 @@ import {
   useEdgesState,
   type Connection,
   type Edge,
+  type ReactFlowInstance,
   BackgroundVariant,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -26,6 +27,7 @@ import {
   Share2,
   Trash2,
   Undo2,
+  Wand2,
   Zap,
 } from 'lucide-react';
 import {
@@ -48,6 +50,7 @@ import {
 import {
   DEFAULT_DIAGRAM,
   NODE_KIND_META,
+  autoLayout,
   renderDiagramToSvg,
   type ArchNode,
   type ArchNodeKind,
@@ -89,6 +92,7 @@ export function DiagramCanvasPage() {
   const [past, setPast] = useState<Array<{ nodes: ArchNode[]; edges: Edge[] }>>([]);
   const [future, setFuture] = useState<Array<{ nodes: ArchNode[]; edges: Edge[] }>>([]);
   const hydratedRef = useRef(false);
+  const flowRef = useRef<ReactFlowInstance<ArchNode, Edge> | null>(null);
 
   const nodeTypes = useMemo(() => ({ arch: ArchNodeComponent }), []);
 
@@ -154,11 +158,20 @@ export function DiagramCanvasPage() {
     pushHistory();
     const meta = NODE_KIND_META[kind];
     const id = `${kind}-${Date.now().toString(36)}`;
-    const offset = (nodes.length % 6) * 28;
+    // Drop new nodes at the current viewport center (with a small cascade so
+    // consecutive adds don't stack), not at a fixed corner position.
+    const center = flowRef.current?.screenToFlowPosition({
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+    });
+    const jitter = (nodes.length % 5) * 26;
+    const position = center
+      ? { x: center.x - 102 + jitter, y: center.y - 48 + jitter }
+      : { x: 140 + jitter, y: 120 + jitter };
     const newNode: ArchNode = {
       id,
       type: 'arch',
-      position: { x: 140 + offset, y: 120 + offset },
+      position,
       data: {
         label: `New ${meta.label}`,
         subtitle: 'Configure in inspector',
@@ -167,6 +180,16 @@ export function DiagramCanvasPage() {
     };
     setNodes((prev) => [...prev, newNode]);
     setSelectedNodeId(id);
+  };
+
+  // Re-rank every node left-to-right along its edges and animate the canvas
+  // to fit the rearranged diagram. Undoable like any structural edit.
+  const tidyLayout = () => {
+    if (nodes.length === 0) return;
+    pushHistory();
+    setNodes(autoLayout(nodes, edges));
+    setTimeout(() => flowRef.current?.fitView({ padding: 0.15, duration: 400 }), 60);
+    notifications.post({ message: 'Diagram re-ranked along its edges', severity: 'info' });
   };
 
   const selectedNode = useMemo(
@@ -302,6 +325,14 @@ export function DiagramCanvasPage() {
         ))}
 
         <div className="ml-auto flex items-center gap-1.5">
+          <Button
+            variant="outline"
+            size="xs"
+            leadingIcon={<Wand2 className="size-3.5" />}
+            onClick={tidyLayout}
+          >
+            Tidy
+          </Button>
           <IconButton aria-label="Undo" variant="ghost" size="sm" disabled={past.length === 0} onClick={undo}>
             <Undo2 className="size-4" />
           </IconButton>
@@ -320,6 +351,9 @@ export function DiagramCanvasPage() {
             nodes={nodes}
             edges={edges}
             nodeTypes={nodeTypes}
+            onInit={(instance) => {
+              flowRef.current = instance;
+            }}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}

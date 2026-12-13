@@ -1,3 +1,4 @@
+import dagre from '@dagrejs/dagre';
 import type { Edge, Node } from '@xyflow/react';
 
 export type ArchNodeKind = 'webapp' | 'service' | 'database' | 'queue' | 'cache' | 'cloud';
@@ -158,4 +159,36 @@ export function renderDiagramToSvg(doc: DiagramDocument): string {
     ${edgesSvg}
     ${nodesSvg}
   </svg>`;
+}
+
+/** Fixed node footprint for layout math: the ArchNode card is ~205px wide,
+ *  ~96px tall at max content (kind row + label + subtitle). */
+const LAYOUT_NODE_W = 205;
+const LAYOUT_NODE_H = 96;
+
+/** Ranks nodes left-to-right along their edges (dagre), de-overlapping
+ *  positions so the diagram rearranges itself instead of relying on manual
+ *  dragging. Returns new nodes; ids, data, and edges are untouched. */
+export function autoLayout(
+  nodes: Array<Node & { type?: string }>,
+  edges: Edge[],
+  direction: 'LR' | 'TB' = 'LR',
+): ArchNode[] {
+  const g = new dagre.graphlib.Graph();
+  g.setGraph({ rankdir: direction, nodesep: 40, ranksep: 90, marginx: 24, marginy: 24 });
+  g.setDefaultEdgeLabel(() => ({}));
+  for (const n of nodes) g.setNode(n.id, { width: LAYOUT_NODE_W, height: LAYOUT_NODE_H });
+  for (const e of edges) {
+    if (nodes.some((n) => n.id === e.source) && nodes.some((n) => n.id === e.target)) {
+      g.setEdge(e.source, e.target);
+    }
+  }
+  dagre.layout(g);
+  return nodes.map((n) => {
+    const pos = g.node(n.id);
+    return {
+      ...n,
+      position: { x: pos.x - LAYOUT_NODE_W / 2, y: pos.y - LAYOUT_NODE_H / 2 },
+    } as ArchNode;
+  });
 }

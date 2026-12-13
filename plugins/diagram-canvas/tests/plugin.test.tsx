@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { artifactCatalogApiRef } from '@plugin-web/frontend-plugin-api';
 import { createPluginTestHarness, renderInTestApp } from '@plugin-web/plugin-harness';
-import { DEFAULT_DIAGRAM, diagramCanvasPlugin, renderDiagramToSvg } from '../src';
+import { DEFAULT_DIAGRAM, autoLayout, diagramCanvasPlugin, renderDiagramToSvg } from '../src';
 
 beforeAll(() => {
   if (typeof globalThis.ResizeObserver === 'undefined') {
@@ -23,6 +23,43 @@ describe('diagram-canvas plugin', () => {
     expect(svg).toContain('<svg');
     expect(svg).toContain('Host App Shell');
     expect(svg).toContain('Markdown Visualizer');
+  });
+
+  it('auto-layouts every node into finite, non-overlapping ranked positions', () => {
+    const layouted = autoLayout(DEFAULT_DIAGRAM.nodes, DEFAULT_DIAGRAM.edges);
+    expect(layouted).toHaveLength(DEFAULT_DIAGRAM.nodes.length);
+
+    const W = 205;
+    const H = 96;
+    const boxes = layouted.map((n) => ({
+      id: n.id,
+      x: n.position.x,
+      y: n.position.y,
+      w: W,
+      h: H,
+    }));
+
+    for (const b of boxes) {
+      expect(Number.isFinite(b.x)).toBe(true);
+      expect(Number.isFinite(b.y)).toBe(true);
+    }
+
+    // No two nodes may overlap after layout.
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i]!;
+        const c = boxes[j]!;
+        const overlaps = a.x < c.x + c.w && c.x < a.x + a.w && a.y < c.y + c.h && c.y < a.y + a.h;
+        expect(overlaps).toBe(false);
+      }
+    }
+
+    // Ranks flow left-to-right: every edge source sits left of its target.
+    for (const e of DEFAULT_DIAGRAM.edges) {
+      const src = boxes.find((b) => b.id === e.source)!;
+      const tgt = boxes.find((b) => b.id === e.target)!;
+      expect(src.x + W).toBeLessThanOrEqual(tgt.x + 1);
+    }
   });
 
   it('registers extensions, renders studio in harness, adds nodes, and publishes to ArtifactCatalogApi', async () => {

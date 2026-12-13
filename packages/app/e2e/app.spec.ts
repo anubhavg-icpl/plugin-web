@@ -108,6 +108,17 @@ test('welcome metric cards in one row share equal height and top (alignment)', a
   }
 });
 
+test('diagram canvas tidy layout rearranges nodes dynamically', async ({ page }) => {
+  await page.goto('/diagrams');
+  const firstNode = page.locator('.react-flow__node').first();
+  await expect(firstNode).toBeVisible();
+  const before = await firstNode.evaluate((el) => el.style.transform);
+  await page.getByRole('button', { name: 'Tidy' }).click();
+  await expect
+    .poll(async () => firstNode.evaluate((el) => el.style.transform), { timeout: 5_000 })
+    .not.toBe(before);
+});
+
 test.describe('mobile', () => {
   test('no horizontal overflow on any route', async ({ page }) => {
     test.skip(isDesktop(page), 'mobile only');
