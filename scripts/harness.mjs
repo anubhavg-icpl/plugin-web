@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -12,7 +12,7 @@ if (!pluginArg || pluginArg === '--help' || pluginArg === '-h') {
   const available = existsSync(pluginsDir)
     ? readdirSync(pluginsDir).filter((name) => existsSync(resolve(pluginsDir, name, 'src/index.ts')))
     : [];
-  console.log('Usage: npm run harness -- <plugin-folder>');
+  console.log('Usage: bun run harness -- <plugin-folder>');
   if (available.length > 0) {
     console.log('Available plugins:', available.join(', '));
   }
@@ -25,8 +25,8 @@ if (!existsSync(entry)) {
   process.exit(1);
 }
 
-console.log(`[harness] Mounting plugin "${pluginArg}" in standalone dev harness...`);
-const child = spawn('npm', ['run', 'dev', '--workspace', '@plugin-web/plugin-harness'], {
+console.log(`[harness] Mounting plugin "${pluginArg}" in standalone dev harness (Bun)...`);
+const child = spawn('bun', ['--bun', '--filter', '@plugin-web/plugin-harness', 'dev'], {
   cwd: root,
   stdio: 'inherit',
   env: { ...process.env, HARNESS_PLUGIN: pluginArg },

@@ -13,15 +13,15 @@ Format: [MADR](https://adr.github.io/madr/). Status is one of `proposed`, `accep
 
 - **Status**: accepted
 - **Context**: Plugin authors need to develop and test plugins in isolation, exactly like Backstage's `frontend-test-utils` and dev harness.
-- **Decision**: `packages/plugin-harness` ships before any feature plugin. It provides (a) `createPluginTestHarness()` for unit/integration tests with mock APIs, and (b) a standalone dev harness app (`npm run harness -- <plugin>`) that mounts a single plugin with an inspector.
+- **Decision**: `packages/plugin-harness` ships before any feature plugin. It provides (a) `createPluginTestHarness()` for unit/integration tests with mock APIs, and (b) a standalone dev harness app (`bun run harness -- <plugin>`) that mounts a single plugin with an inspector.
 - **Consequences**: Every plugin PR must include harness-based tests. The harness is a public, versioned package.
 
-## ADR-0003: React 19 + TypeScript (strict) + Vite 8 + npm workspaces
+## ADR-0003: React 19 + TypeScript (strict) + Vite 8 + Bun workspaces
 
 - **Status**: accepted
 - **Context**: Matches Backstage's model (React + extension data as React elements), gives best-in-class typing for blueprints, and Vite 8 (rolldown) ships native Android/ARM64 bindings, which matters for our Termux dev environment.
-- **Decision**: React 19.3, TS 7 strict, Vite 8, Vitest 5, npm workspaces monorepo.
-- **Consequences**: Plugins are plain npm workspace packages; the host auto-discovers them.
+- **Decision**: React 19.3, TS 5.9 strict, Vite 8, Vitest 5 (`happy-dom`), Bun workspaces monorepo (`bun.lock`).
+- **Consequences**: Plugins are plain Bun workspace packages (`workspace:*`); fast installs and single runtime across scripts, CI, and tooling.
 
 ## ADR-0004: UI is component-based, sourced from UI Stacks (uistacks.dev) + Impeccable design rules
 
@@ -43,3 +43,10 @@ Format: [MADR](https://adr.github.io/madr/). Status is one of `proposed`, `accep
 - **Context**: Plugins must link to each other without importing each other.
 - **Decision**: Plugins declare `RouteRef`s, `PageBlueprint` binds them, and the app binder connects them at composition time. Cross-plugin navigation uses `ExternalRouteRef` bound in `app-config`.
 - **Consequences**: No plugin-to-plugin imports, ever.
+
+## ADR-0007: Bun-only toolchain & zero-rebuild runtime ESM plugins
+
+- **Status**: accepted
+- **Context**: Maintaining separate package managers or lockfiles introduces drift, slow workspace iteration, and inconsistent CI. At the same time, browser consumers should be able to hot-load external web ES module plugins without rebuilding.
+- **Decision**: Enforce Bun (`packageManager: "bun@1.4.5"`, `bunfig.toml`, `bun.lock`, `preinstall` guard, `happy-dom` test environment) across all local scripts, scaffolder output, and GitHub Actions CI. Expose a frozen `globalThis.__PLUGIN_WEB_RUNTIME__` bridge so external browser ESM plugins run with zero backend and zero rebuild.
+- **Consequences**: Single deterministic lockfile (`bun.lock`), parallel workspace execution via `bun --bun --filter '*'`, and instant browser plugin loading.

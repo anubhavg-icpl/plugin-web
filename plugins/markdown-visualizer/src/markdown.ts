@@ -51,8 +51,8 @@ Below is a live, decoupled embed pulled from \`artifactCatalogApiRef\` — **zer
 
 ## Authoring Checklist
 
-- [x] Scaffold plugin with \`npm run create-plugin -- my-plugin\`
-- [x] Verify in standalone harness with \`npm run harness -- my-plugin\`
+- [x] Scaffold plugin with \`bun run create-plugin -- my-plugin\`
+- [x] Verify in standalone harness with \`bun run harness -- my-plugin\`
 - [x] Write isolated Vitest specs using \`createPluginTestHarness\`
 - [ ] Register one line in \`packages/app/src/plugins.ts\`
 

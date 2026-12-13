@@ -10,7 +10,7 @@ Work **harness-first**. Never wire a plugin into the host app until it passes it
 ## 1. Scaffold
 
 ```sh
-npm run create-plugin -- my-plugin
+bun run create-plugin -- my-plugin
 ```
 
 Creates `plugins/my-plugin` (a workspace package `@plugin-web/plugin-my-plugin`) with `src/plugin.ts`, `src/components/`, `src/apis/`, `tests/`, and a `harness.config.ts`.
@@ -77,7 +77,7 @@ Add the plugin to `packages/app/src/plugins.ts`. It must appear in the sidebar a
 
 ## 8. Definition of done
 
-- [ ] `npm run typecheck && npm test` green
+- [ ] `bun run typecheck && bun run test` green
 - [ ] Harness tests cover: extension ids, page renders, API contract
 - [ ] No plugin-to-plugin imports (`rg "from '@plugin-web/plugin-" plugins/<name>/src`)
 - [ ] Uses only `@plugin-web/ui-kit` for UI

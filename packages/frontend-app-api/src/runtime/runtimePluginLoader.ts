@@ -107,11 +107,11 @@ export async function loadRuntimePluginFromCode(code: string): Promise<FrontendP
     throw new Error('Plugin code cannot be empty');
   }
 
-  const isJsdom =
-    typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent ?? '');
+  const isSimulatedDom =
+    typeof navigator !== 'undefined' && /(jsdom|happydom)/i.test(navigator.userAgent ?? '');
 
   if (
-    !isJsdom &&
+    !isSimulatedDom &&
     typeof Blob !== 'undefined' &&
     typeof URL !== 'undefined' &&
     typeof URL.createObjectURL === 'function'

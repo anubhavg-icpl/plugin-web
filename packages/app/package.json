@@ -12,13 +12,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@plugin-web/frontend-app-api": "*",
-    "@plugin-web/frontend-plugin-api": "*",
-    "@plugin-web/plugin-diagram-canvas": "*",
-    "@plugin-web/plugin-markdown-visualizer": "*",
-    "@plugin-web/plugin-platform-inspector": "*",
-    "@plugin-web/plugin-welcome": "*",
-    "@plugin-web/ui-kit": "*",
+    "@plugin-web/frontend-app-api": "workspace:*",
+    "@plugin-web/frontend-plugin-api": "workspace:*",
+    "@plugin-web/plugin-diagram-canvas": "workspace:*",
+    "@plugin-web/plugin-markdown-visualizer": "workspace:*",
+    "@plugin-web/plugin-platform-inspector": "workspace:*",
+    "@plugin-web/plugin-welcome": "workspace:*",
+    "@plugin-web/ui-kit": "workspace:*",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -28,7 +28,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
-    "jsdom": "^31.2.0",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "happy-dom": "^21.0.4"
   }
 }

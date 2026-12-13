@@ -1,0 +1,8 @@
+[install]
+# Use deterministic text lockfile (bun.lock) and disallow stray npm lockfiles
+saveTextLockfile = true
+exact = false
+
+[run]
+# Execute scripts directly with Bun's runtime
+bun = true
