@@ -52,6 +52,13 @@
   align-items: center;
   gap: 0.5rem;
 }
+.pw-prose li.md-task input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--select);
+  flex-shrink: 0;
+}
 .pw-prose blockquote {
   margin: 1rem 0;
   padding: 0.65rem 1rem;

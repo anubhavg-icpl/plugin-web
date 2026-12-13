@@ -1,0 +1,12 @@
+/* React Flow control sizing: keep the canvas controls comfortably tappable
+   and visually consistent with the UI Kit's 32px control height. */
+.react-flow__controls-button {
+  width: 32px;
+  height: 32px;
+}
+
+.react-flow__controls {
+  box-shadow: var(--shadow-control);
+  border-radius: 12px;
+  overflow: hidden;
+}

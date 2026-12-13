@@ -12,6 +12,7 @@ import {
   BackgroundVariant,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import '../styles/flow.css';
 import {
   Cloud,
   Database,

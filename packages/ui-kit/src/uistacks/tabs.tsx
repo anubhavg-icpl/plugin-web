@@ -48,8 +48,8 @@ const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-[var(--s
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const SIZES = {
-  sm: { h: "h-8", text: "text-[13px]", gap: "gap-1.5", box: "h-6 px-2", pill: "h-6 px-2.5", row: "px-2.5" },
-  md: { h: "h-9", text: "text-sm", gap: "gap-2", box: "h-7 px-2.5", pill: "h-7 px-3", row: "px-3" },
+  sm: { h: "h-8", text: "text-[13px]", gap: "gap-1.5", box: "h-7 px-2", pill: "h-7 px-2.5", row: "px-2.5" },
+  md: { h: "h-9", text: "text-sm", gap: "gap-2", box: "h-8 px-2.5", pill: "h-8 px-3", row: "px-3" },
 };
 
 export function Tabs({ items, value, defaultValue, onValueChange, variant = "underline", size = "md", layout = "hug", label, className = "" }: TabsProps) {
