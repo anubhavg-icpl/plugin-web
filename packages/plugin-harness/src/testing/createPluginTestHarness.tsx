@@ -51,6 +51,15 @@ export interface PluginTestHarness {
  * @public
  */
 export function createPluginTestHarness(options: PluginTestHarnessOptions): PluginTestHarness {
+  // Ensure jsdom test environments support ResizeObserver (needed by Tabs, React Flow, etc.)
+  if (typeof globalThis.ResizeObserver === 'undefined') {
+    globalThis.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+  }
+
   const storageMock = mockApis.storage();
   const notifMock = mockApis.notification();
   const busMock = mockApis.eventBus();

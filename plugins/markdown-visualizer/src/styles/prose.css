@@ -1,0 +1,99 @@
+.pw-prose {
+  color: var(--fg);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.pw-prose h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.85rem;
+  line-height: 1.25;
+}
+.pw-prose h2 {
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin: 1.65rem 0 0.65rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+.pw-prose h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 1.3rem 0 0.5rem;
+}
+.pw-prose p {
+  margin: 0.7rem 0;
+}
+.pw-prose a {
+  color: var(--select-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.pw-prose ul,
+.pw-prose ol {
+  margin: 0.7rem 0;
+  padding-left: 1.4rem;
+}
+.pw-prose ul {
+  list-style: disc;
+}
+.pw-prose ol {
+  list-style: decimal;
+}
+.pw-prose li {
+  margin: 0.25rem 0;
+}
+.pw-prose li.md-task {
+  list-style: none;
+  margin-left: -1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pw-prose blockquote {
+  margin: 1rem 0;
+  padding: 0.65rem 1rem;
+  border-left: 3px solid var(--select);
+  background: var(--subtle);
+  border-radius: 0 12px 12px 0;
+  color: var(--fg-muted);
+}
+.pw-prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em;
+  background: var(--subtle);
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+}
+.pw-prose pre {
+  margin: 1rem 0;
+  padding: 0.9rem 1rem;
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow-x: auto;
+}
+.pw-prose pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.pw-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 13.5px;
+}
+.pw-prose th,
+.pw-prose td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+.pw-prose th {
+  background: var(--subtle);
+  font-weight: 600;
+}

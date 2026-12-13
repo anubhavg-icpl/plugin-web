@@ -1,0 +1,32 @@
+{
+  "name": "@plugin-web/plugin-diagram-canvas",
+  "version": "0.1.0",
+  "description": "Diagram Canvas plugin for plugin-web",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@plugin-web/frontend-plugin-api": "*",
+    "@plugin-web/ui-kit": "*",
+    "@xyflow/react": "^13.1.0",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@plugin-web/plugin-harness": "*",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "jsdom": "^31.2.0"
+  }
+}

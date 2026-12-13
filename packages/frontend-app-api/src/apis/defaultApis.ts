@@ -5,6 +5,7 @@ import {
   eventBusApiRef,
   themeApiRef,
   configApiRef,
+  artifactCatalogApiRef,
   type StorageApi,
   type StorageBucket,
   type NotificationApi,
@@ -12,6 +13,8 @@ import {
   type EventBusApi,
   type ThemeApi,
   type ConfigReader,
+  type ArtifactRecord,
+  type ArtifactCatalogApi,
   type AnyApiFactory,
 } from '@plugin-web/frontend-plugin-api';
 
@@ -282,11 +285,59 @@ export class DefaultThemeApi implements ThemeApi {
   }
 }
 
+/** StorageApi-backed ArtifactCatalogApi for decoupled cross-plugin sharing. @public */
+export class DefaultArtifactCatalogApi implements ArtifactCatalogApi {
+  private readonly bucket: StorageBucket;
+  private readonly listeners = new Set<() => void>();
+
+  constructor(storage: StorageApi) {
+    this.bucket = storage.forBucket('artifact-catalog');
+  }
+
+  async list(kind?: string): Promise<ArtifactRecord[]> {
+    const keys = await this.bucket.keys();
+    const records: ArtifactRecord[] = [];
+    for (const k of keys) {
+      const rec = await this.bucket.get<ArtifactRecord>(k);
+      if (rec && (!kind || rec.kind === kind)) records.push(rec);
+    }
+    return records.sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+
+  async get<TData = unknown>(id: string): Promise<ArtifactRecord<TData> | undefined> {
+    return this.bucket.get<ArtifactRecord<TData>>(id);
+  }
+
+  async save<TData = unknown>(
+    artifact: Omit<ArtifactRecord<TData>, 'updatedAt'>,
+  ): Promise<ArtifactRecord<TData>> {
+    const full: ArtifactRecord<TData> = { ...artifact, updatedAt: Date.now() };
+    await this.bucket.set(full.id, full);
+    for (const l of this.listeners) l();
+    return full;
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.bucket.delete(id);
+    for (const l of this.listeners) l();
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+}
+
 /** Default factory set registered by `createApp`. Plugins or app-config can override any of them. @public */
 export function createDefaultApiFactories(config: ConfigReader): AnyApiFactory[] {
   return [
     createApiFactory(configApiRef, config),
     createApiFactory(storageApiRef, new BrowserStorageApi()),
+    createApiFactory(
+      artifactCatalogApiRef,
+      ({ storage }) => new DefaultArtifactCatalogApi(storage),
+      { storage: storageApiRef },
+    ),
     createApiFactory(notificationApiRef, new DefaultNotificationApi()),
     createApiFactory(eventBusApiRef, new DefaultEventBusApi()),
     createApiFactory(themeApiRef, new DefaultThemeApi(
