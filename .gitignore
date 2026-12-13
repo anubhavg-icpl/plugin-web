@@ -10,3 +10,6 @@ coverage/
 package-lock.json
 yarn.lock
 pnpm-lock.yaml
+shots/
+test-results/
+playwright-report/

@@ -27,8 +27,24 @@ Bundled under `.agents/skills/` (auto-discovered by Pi and Agent Skills-compatib
 bun install                            # Install workspaces using bun.lock
 bun run typecheck                      # Strict TypeScript check across all workspaces
 bun run test                           # Vitest + happy-dom suite across SDK, harness, and plugins
+bun run test:e2e                       # Headless Chromium E2E suite (Playwright, desktop + mobile)
 bun run harness -- diagram-canvas      # Develop any single plugin in isolation
 bun run dev                            # Run the full web host application
 bun run build                          # Production static SPA build (zero backend)
 bun run create-plugin -- my-plugin     # Scaffold a new plug-and-play plugin package
 ```
+
+## Testing
+
+- **Unit / component** — `bun run test` (Vitest + happy-dom, per workspace).
+- **Automated E2E (headless)** — `bun run test:e2e` builds the app and runs the
+  Playwright suite in `packages/app/e2e`: every plugin route, 404 empty state,
+  sidebar + burger navigation, ⌘K command palette, dark-mode persistence, mobile
+  overflow, focus-ring visibility, grid-card alignment, and a regression guard
+  that fails if Tailwind `@source` scanning ever breaks again (control sizes
+  collapse from 32px to content height).
+- **Manual visual audit** — with the preview server running (`bun run preview`):
+  `bun run shots` captures per-route, per-viewport, light/dark screenshots into
+  `shots/`, and `bun run audit:ui` runs the DOM-level audit (contrast ratios,
+  grid alignment, horizontal overflow, heading order, focus visibility, touch
+  targets) across all pages. First Playwright run needs `npx playwright install chromium`.
