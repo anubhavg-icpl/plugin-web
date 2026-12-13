@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "09aee025-5964-42d8-865d-297e0953ad72",
+  "receiptId": "0ad4cb5f-fe38-418d-9e69-1fac796b1e34",
   "status": "current",
   "command": "deliver",
   "type": "architecture",
   "input": "/home/anubhavg/Desktop/plugin-web/.archify/architecture-plugin-web-20261213-190727/candidate.json",
   "output": "/home/anubhavg/Desktop/plugin-web/docs/diagrams/plugin-web-architecture.html",
   "specification": {
-    "sha256": "90f082678f16094b82746ff8818bdb74250b728357b2fdeb1b324e553f3b1f9a",
-    "bytes": 3493
+    "sha256": "42b5123dd4f0e0e4014d24caffaa287b00e2a962bda30c12d3d78d85f05d25d6",
+    "bytes": 4284
   },
   "artifact": {
-    "sha256": "e24c61dd4a3f8c85dd9ace873aa7f1e46fa41d3f3fea6f3580182e840180d598",
-    "bytes": 947643
+    "sha256": "75e4c082e5519a6f6cd8ee7cd0dc6844d24f3b69839069b4961cccacc550faba",
+    "bytes": 947088
   }
 }

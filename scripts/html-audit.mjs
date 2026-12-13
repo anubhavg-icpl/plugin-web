@@ -63,7 +63,7 @@ const AUDIT = () => {
     }
   }
 
-  // 3. Layer-stack alignment: per grid row, both platform boxes share top & height.
+  // Layer-stack alignment: per grid row, both platform boxes share top & height.
   document.querySelectorAll('.lgrid').forEach((grid) => {
     const rows = new Map();
     [...grid.children].forEach((c) => {
@@ -106,13 +106,12 @@ const AUDIT = () => {
     });
   });
 
-  // Matrix table: same-row cells share top (desktop table layout only — the
-  // mobile layout stacks cells into blocks, so tops differ by design).
-  const thead = document.querySelector('.matrix thead');
-  if (thead && getComputedStyle(thead).display !== 'none') {
-    document.querySelectorAll('.matrix tbody tr').forEach((tr) => {
+  // Table rows: same-row cells share top — only in real table layout (≥900px);
+  // below that both tables intentionally stack cells as blocks.
+  if (window.innerWidth >= 900) {
+    document.querySelectorAll('.matrix tbody tr, .ledger tbody tr').forEach((tr) => {
       const tops = [...tr.children].map((td) => td.getBoundingClientRect().top);
-      if (Math.max(...tops) - Math.min(...tops) > 4) out.gridAlign.push('matrix row cell top misaligned');
+      if (Math.max(...tops) - Math.min(...tops) > 4) out.gridAlign.push('table row cell top misaligned');
     });
   }
 
