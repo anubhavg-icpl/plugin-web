@@ -15,7 +15,16 @@ import {
   eventBusApiRef,
   coreExtensionData,
 } from '@plugin-web/frontend-plugin-api';
-import { createApp, ApiRegistry, appTreeApiRef, MemoryStorageApi } from '../src';
+import {
+  createApp,
+  ApiRegistry,
+  appTreeApiRef,
+  MemoryStorageApi,
+  installRuntimeBridge,
+  loadRuntimePluginFromCode,
+  loadRuntimePluginFromUrl,
+  DefaultRuntimePluginApi,
+} from '../src';
 
 describe('@plugin-web/frontend-app-api', () => {
   it('resolves plugins into an AppTree with routes, nav, commands, and APIs', () => {
@@ -191,5 +200,49 @@ describe('@plugin-web/frontend-app-api', () => {
     bus.emit('topic', { n: 1 });
     expect(okSpy).toHaveBeenCalledWith({ n: 1 });
     errSpy.mockRestore();
+  });
+
+  it('loads, validates, persists, toggles, and uninstalls runtime browser ESM plugins', async () => {
+    installRuntimeBridge();
+    const storage = new MemoryStorageApi();
+    const runtimeApi = new DefaultRuntimePluginApi(storage, new Set(['welcome']));
+
+    const validCode = `
+      const { React, sdk } = globalThis.__PLUGIN_WEB_RUNTIME__;
+      const ref = sdk.createRouteRef({ id: 'hello-esm.main' });
+      export default sdk.createFrontendPlugin({
+        id: 'hello-esm',
+        extensions: [
+          sdk.PageBlueprint.make({
+            name: 'main',
+            params: { defaultPath: '/hello-esm', defaultTitle: 'Hello ESM', routeRef: ref, element: React.createElement('div', null, 'Runtime Hello') },
+          }),
+          sdk.NavItemBlueprint.make({ name: 'nav', params: { routeRef: ref, title: 'Hello ESM' } }),
+        ],
+      });
+    `;
+
+    const loaded = await loadRuntimePluginFromCode(validCode);
+    expect(loaded.id).toBe('hello-esm');
+
+    // Rejects invalid URL schemes
+    await expect(loadRuntimePluginFromUrl('javascript:alert(1)')).rejects.toThrow(/https?:\/\//i);
+
+    // Install via DefaultRuntimePluginApi
+    const entry = await runtimeApi.installFromCode(validCode);
+    expect(entry.id).toBe('hello-esm');
+    expect(entry.enabled).toBe(true);
+    expect(runtimeApi.getLoadedPlugins()).toHaveLength(1);
+
+    // Persists across a fresh runtimeApi instance
+    const restored = new DefaultRuntimePluginApi(storage, new Set(['welcome']));
+    const plugins = await restored.restoreAll();
+    expect(plugins.map((p) => p.id)).toEqual(['hello-esm']);
+
+    // Toggle off & uninstall
+    await restored.toggle('hello-esm');
+    expect(restored.getLoadedPlugins()).toHaveLength(0);
+    await restored.uninstall('hello-esm');
+    expect(await restored.list()).toHaveLength(0);
   });
 });

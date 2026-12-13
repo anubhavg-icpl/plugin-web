@@ -150,3 +150,29 @@ export const appTreeApiRef = createApiRef<AppTreeApi>({
   id: 'plugin-web.app-tree',
   description: 'Introspect the live resolved extension tree, routes, and registered APIs',
 });
+
+/** Metadata for a dynamically loaded browser ES-module plugin (zero backend / no rebuild). @public */
+export interface RuntimePluginEntry {
+  readonly id: string;
+  readonly sourceType: 'url' | 'code';
+  readonly source: string;
+  readonly enabled: boolean;
+  readonly installedAt: number;
+  readonly error?: string;
+}
+
+/** Contract for installing, toggling, and removing runtime browser ESM plugins. @public */
+export interface RuntimePluginApi {
+  list(): Promise<RuntimePluginEntry[]>;
+  installFromCode(code: string): Promise<RuntimePluginEntry>;
+  installFromUrl(url: string): Promise<RuntimePluginEntry>;
+  toggle(id: string): Promise<RuntimePluginEntry | undefined>;
+  uninstall(id: string): Promise<void>;
+  subscribe(listener: () => void): () => void;
+}
+
+/** @public */
+export const runtimePluginApiRef = createApiRef<RuntimePluginApi>({
+  id: 'plugin-web.runtime-plugins',
+  description: 'Load and manage external browser ESM plugins at runtime without rebuilding',
+});
