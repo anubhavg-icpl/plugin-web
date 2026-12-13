@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "330915dc-616d-4cce-abe8-abb05fd7fb84",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/anubhavg/Desktop/plugin-web/.archify/architecture-backstage-20261213-190727/candidate.json",
+  "output": "/home/anubhavg/Desktop/plugin-web/docs/diagrams/backstage-architecture.html",
+  "specification": {
+    "sha256": "f45b52eb726612a3b8d240439c77eff5bec917aa78eff46337c4694212e3d841",
+    "bytes": 4581
+  },
+  "artifact": {
+    "sha256": "8325842f18054605d201e87effaa4e29dcf493ed44cdd271cf44af3f64315d0e",
+    "bytes": 957353
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/anubhavg/Desktop/plugin-web/.archify/architecture-backstage-20261213-190727/candidate.json",
+    "sha256": "f45b52eb726612a3b8d240439c77eff5bec917aa78eff46337c4694212e3d841",
+    "bytes": 4581
+  },
+  "artifact": {
+    "path": "/home/anubhavg/Desktop/plugin-web/docs/diagrams/backstage-architecture.html",
+    "sha256": "8325842f18054605d201e87effaa4e29dcf493ed44cdd271cf44af3f64315d0e",
+    "bytes": 957353
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/anubhavg/Desktop/plugin-web/docs/diagrams/backstage-architecture.finalize.json",
+    "summaryReceipt": "/home/anubhavg/Desktop/plugin-web/docs/diagrams/backstage-architecture.finalize-summary.json",
+    "browserCheckReceipt": "/home/anubhavg/Desktop/plugin-web/docs/diagrams/backstage-architecture.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-13T13:39:11.407Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 8553,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

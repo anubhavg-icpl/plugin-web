@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/anubhavg/Desktop/plugin-web/.archify/architecture-plugin-web-20261213-190727/candidate.json",
+    "sha256": "90f082678f16094b82746ff8818bdb74250b728357b2fdeb1b324e553f3b1f9a",
+    "bytes": 3493
+  },
+  "artifact": {
+    "path": "/home/anubhavg/Desktop/plugin-web/docs/diagrams/plugin-web-architecture.html",
+    "sha256": "e24c61dd4a3f8c85dd9ace873aa7f1e46fa41d3f3fea6f3580182e840180d598",
+    "bytes": 947643
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/anubhavg/Desktop/plugin-web/docs/diagrams/plugin-web-architecture.finalize.json",
+    "summaryReceipt": "/home/anubhavg/Desktop/plugin-web/docs/diagrams/plugin-web-architecture.finalize-summary.json",
+    "browserCheckReceipt": "/home/anubhavg/Desktop/plugin-web/docs/diagrams/plugin-web-architecture.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-13T13:39:11.407Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 22026,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}
