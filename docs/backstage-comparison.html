@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>plugin-web vs Backstage — Architecture Comparison</title>
+<style>
+  :root {
+    --canvas: #f4f4f5;
+    --surface: #ffffff;
+    --fg: #18181b;
+    --fg-muted: #535358;
+    --fg-subtle: #67676c;
+    --border: #e4e4e7;
+    --border-strong: #d4d4d8;
+    --subtle: #f4f4f5;
+    --muted: #eaeaec;
+    --blue: #1e6af1;
+    --blue-soft: #eef5ff;
+    --blue-text: #1a52d2;
+    --green: #0d7a3d;
+    --green-soft: #12a1501a;
+    --amber-text: #946200;
+    --amber-soft: #c278031a;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; border-color: var(--border); }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--fg);
+    font: 400 15px/1.65 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 48px 28px 80px; }
+  a { color: var(--blue-text); text-underline-offset: 3px; }
+  h1 { font-size: 2.4rem; line-height: 1.15; letter-spacing: -0.025em; font-weight: 700; margin: 0 0 10px; }
+  h2 { font-size: 1.45rem; letter-spacing: -0.015em; font-weight: 650; margin: 64px 0 6px; }
+  h3 { font-size: 1.05rem; font-weight: 600; margin: 0 0 4px; }
+  .lede { font-size: 1.1rem; color: var(--fg-muted); max-width: 70ch; margin: 0 0 8px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; line-height: 1;
+    padding: 6px 10px; border-radius: 999px;
+    background: var(--subtle); color: var(--fg-muted); border: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+  .pill b { color: var(--fg); font-weight: 650; }
+  section { margin-top: 28px; }
+  .rule { height: 1px; background: var(--border); margin: 56px 0 0; }
+
+  /* Scorecard */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 18px;
+  }
+  .stat .k { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-subtle); }
+  .stat .v { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stat .s { font-size: 12.5px; color: var(--fg-muted); margin-top: 2px; }
+  .stat .v em { font-style: normal; color: var(--fg-subtle); font-size: 0.9rem; font-weight: 500; }
+
+  /* Badges */
+  .b { display: inline-block; font-size: 11.5px; font-weight: 650; line-height: 1; padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
+  .b-ours { background: var(--green-soft); color: var(--green); }
+  .b-bts { background: var(--amber-soft); color: var(--amber-text); }
+  .b-parity { background: var(--blue-soft); color: var(--blue-text); }
+
+  /* Layer diagram */
+  .layers { margin-top: 24px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 20px; overflow-x: auto; }
+  .lgrid { display: grid; grid-template-columns: 132px 1fr 1fr; gap: 0 14px; min-width: 720px; }
+  .l-head { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--fg-subtle); padding: 0 12px 10px; }
+  .l-head.ours { color: var(--blue-text); }
+  .l-head.bts { color: var(--amber-text); }
+  .l-tag {
+    font-size: 12.5px; font-weight: 650; color: var(--fg-muted);
+    padding: 12px; border-right: 1px solid var(--border); align-self: center;
+  }
+  .l-box {
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; min-height: 74px; align-self: stretch;
+  }
+  .l-box + .l-box { margin-top: 0; }
+  .l-box h3 { font-size: 13px; }
+  .l-box .items { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--fg-muted); }
+  .l-box .items li { padding: 1.5px 0; }
+  .l-box .items code { font-family: var(--mono); font-size: 11.5px; background: var(--subtle); padding: 1px 5px; border-radius: 5px; }
+  .l-box.ours { border-top: 3px solid var(--blue); }
+  .l-box.bts { border-top: 3px solid #c27803; }
+  .conn-row { display: grid; grid-template-columns: 132px 1fr 1fr; gap: 0 14px; min-width: 720px; height: 18px; }
+  .conn { width: 2px; height: 100%; background: var(--border-strong); margin: 0 auto; }
+  .foot-note { font-size: 12.5px; color: var(--fg-subtle); margin-top: 14px; }
+
+  /* Boot sequence */
+  .flows { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  .flow { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 20px; }
+  .flow h3 { display: flex; align-items: center; justify-content: space-between; font-size: 14px; margin-bottom: 14px; }
+  .steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0; }
+  .steps li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 8px 0; font-size: 13.5px; color: var(--fg-muted); }
+  .steps li b { color: var(--fg); font-weight: 600; }
+  .steps .n {
+    grid-row: span 2; width: 24px; height: 24px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+    background: var(--subtle); color: var(--fg-muted); border: 1px solid var(--border);
+  }
+  .flow.ours .n { background: var(--blue-soft); color: var(--blue-text); }
+  .flow.bts .n { background: var(--amber-soft); color: var(--amber-text); }
+  .steps .t { line-height: 1.5; }
+
+  /* Matrix table */
+  .matrix { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .matrix th, .matrix td { text-align: left; vertical-align: top; padding: 12px 16px; font-size: 13.5px; line-height: 1.55; border-top: 1px solid var(--border); }
+  .matrix thead th {
+    border-top: 0; background: var(--subtle);
+    font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-subtle);
+  }
+  .matrix tbody tr:hover td { background: #fafafa; }
+  .matrix td:first-child { font-weight: 600; color: var(--fg); width: 15%; }
+  .matrix td:nth-child(2), .matrix td:nth-child(3) { width: 34%; color: var(--fg-muted); }
+  .matrix td:last-child { width: 17%; white-space: nowrap; }
+  .matrix code { font-family: var(--mono); font-size: 11.5px; background: var(--subtle); padding: 1px 5px; border-radius: 5px; }
+
+  /* Advisory list */
+  .advisory { margin: 24px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+  .advisory > li {
+    display: grid; grid-template-columns: 118px 1fr; gap: 18px;
+    border-top: 1px solid var(--border); padding: 22px 4px;
+  }
+  .advisory > li:last-child { border-bottom: 1px solid var(--border); }
+  .impact { align-self: start; }
+  .advisory h3 { font-size: 15px; }
+  .advisory p { margin: 6px 0 0; color: var(--fg-muted); max-width: 78ch; font-size: 14px; }
+  .advisory .do { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--blue-soft); font-size: 13px; color: var(--fg); }
+  .advisory .do b { color: var(--blue-text); }
+
+  /* Wins grid */
+  .wins { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; margin-top: 24px; }
+  .wins ul { margin: 0; padding: 0; list-style: none; }
+  .wins li { padding: 12px 0; border-top: 1px solid var(--border); font-size: 14px; color: var(--fg-muted); }
+  .wins li b { display: block; color: var(--fg); font-weight: 600; font-size: 14.5px; margin-bottom: 2px; }
+  .wins h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-subtle); }
+
+  /* Verdict */
+  .verdict {
+    margin-top: 24px; border-left: 3px solid var(--blue);
+    background: var(--surface); border-radius: 0 16px 16px 0;
+    padding: 24px 28px; font-size: 15.5px; color: var(--fg);
+  }
+  .verdict p { margin: 0; max-width: 80ch; }
+  .verdict p + p { margin-top: 12px; }
+
+  footer { margin-top: 72px; border-top: 1px solid var(--border); padding-top: 20px; font-size: 12.5px; color: var(--fg-subtle); }
+  footer p { margin: 4px 0; max-width: 90ch; }
+
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .flows, .wins { grid-template-columns: 1fr; }
+    .l-tag { display: none; }
+    .lgrid, .conn-row { grid-template-columns: 1fr 1fr; min-width: 0; }
+    .advisory > li { grid-template-columns: 1fr; gap: 10px; }
+    .matrix td:first-child, .matrix td:nth-child(2), .matrix td:nth-child(3), .matrix td:last-child { width: auto; }
+    .matrix thead { display: none; }
+    .matrix td { display: block; border-top: 0; padding: 4px 16px; }
+    .matrix td:first-child { border-top: 1px solid var(--border); padding-top: 12px; font-weight: 650; }
+    .matrix td:last-child { padding-bottom: 12px; }
+    .matrix tbody tr { display: block; border-top: 1px solid var(--border); }
+    .matrix tbody tr:first-child { border-top: 0; }
+  }
+  @media (max-width: 560px) {
+    .stats { grid-template-columns: 1fr; }
+    h1 { font-size: 1.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>plugin-web vs Backstage</h1>
+    <p class="lede">An architecture comparison between this repository — a zero-backend, web-only plugin platform distilled from Backstage&rsquo;s New Frontend System — and Backstage itself, the platform-engineering monorepo it borrows its plugin DNA from.</p>
+    <div class="meta">
+      <span class="pill"><b>plugin-web</b> 9 workspaces · Bun 1.4 · 10,115 TS lines</span>
+      <span class="pill"><b>backstage/backstage</b> 243 workspaces · yarn 4.18 + Node 24 · 217,093 TS lines</span>
+      <span class="pill">Facts verified from source, Dec 2026</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="s-tldr">
+    <h2 id="s-tldr">Scorecard</h2>
+    <p class="lede">Same architectural lineage, radically different scope. Backstage is a full platform operating system; plugin-web is its frontend plugin model compressed into a static web runtime.</p>
+    <div class="stats">
+      <div class="stat"><div class="k">First-party workspaces</div><div class="v">9 <em>vs 243</em></div><div class="s">81 packages + 162 plugin workspaces at Backstage</div></div>
+      <div class="stat"><div class="k">Backend footprint</div><div class="v">0 <em>vs 1+</em></div><div class="s">Static SPA on any CDN vs Node servers + Postgres + Redis</div></div>
+      <div class="stat"><div class="k">JS shipped to browser</div><div class="v">966 KB <em>~316 KB gz</em></div><div class="s">plugin-web full app; Backstage bundle not measured here</div></div>
+      <div class="stat"><div class="k">Test files</div><div class="v">31 <em>vs 2,009</em></div><div class="s">30 unit + e2e suites vs Backstage&rsquo;s 2,009 files</div></div>
+      <div class="stat"><div class="k">Runtime plugin install</div><div class="v">Zero rebuild</div><div class="s">Browser ESM hot-load, no server; Backstage needs its federation service</div></div>
+      <div class="stat"><div class="k">New Frontend System status</div><div class="v">Production <em>here</em></div><div class="s">Backstage&rsquo;s own new frontend system is alpha — &ldquo;not recommended for production&rdquo;</div></div>
+      <div class="stat"><div class="k">Build time</div><div class="v">~0.2 s</div><div class="s">Bun + rolldown-vite across 9 workspaces (this machine)</div></div>
+      <div class="stat"><div class="k">Deploy target</div><div class="v">GitHub Pages</div><div class="s">Zero-config static hosting; Backstage deploys Docker images to k8s</div></div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section aria-labelledby="s-flow">
+    <h2 id="s-flow">Architecture flow — aligned layer by layer</h2>
+    <p class="lede">Both stacks share the same extension-tree lineage. The columns diverge below the API layer: plugin-web resolves everything in the browser; Backstage resolves against a server-side dependency-injection graph and database.</p>
+    <div class="layers">
+      <div class="lgrid">
+        <div class="l-head">Layer</div><div class="l-head ours">plugin-web</div><div class="l-head bts">Backstage</div>
+
+        <div class="l-tag">UI Shell</div>
+        <div class="l-box ours">
+          <h3>AppShell host</h3>
+          <ul class="items">
+            <li>Sidebar, command palette, toasts, theme toggle</li>
+            <li>Per-plugin <code>PluginErrorBoundary</code> isolation</li>
+            <li>Single design system: UI Kit tokens (UI Stacks)</li>
+          </ul>
+        </div>
+        <div class="l-box bts">
+          <h3>App portal (two generations)</h3>
+          <ul class="items">
+            <li>Legacy app (<code>@backstage/app</code>, MUI) in production</li>
+            <li>New system app shell in alpha (<code>frontend-app-api</code>)</li>
+            <li>Router adapters: react-router v6/v7, TanStack</li>
+          </ul>
+        </div>
+
+        <div class="conn-row"><div></div><div class="conn"></div><div class="conn"></div></div>
+
+        <div class="l-tag">Plugins</div>
+        <div class="l-box ours">
+          <h3>Frontend plugins only</h3>
+          <ul class="items">
+            <li><code>createFrontendPlugin</code> + Blueprints</li>
+            <li>4 first-party plugins + runtime ESM plugins</li>
+            <li>Browser ESM hot-mount, zero rebuild, zero backend</li>
+          </ul>
+        </div>
+        <div class="l-box bts">
+          <h3>Frontend + backend plugins</h3>
+          <ul class="items">
+            <li>Same frontend DNA (<code>frontend-plugin-api</code>, alpha)</li>
+            <li>162 plugin workspaces incl. 20+ auth providers, 20+ catalog ingesters</li>
+            <li>Backend DI via <code>backend-plugin-api</code> ServiceRefs</li>
+          </ul>
+        </div>
+
+        <div class="conn-row"><div></div><div class="conn"></div><div class="conn"></div></div>
+
+        <div class="l-tag">Composition</div>
+        <div class="l-box ours">
+          <h3>Extension tree, resolved client-side</h3>
+          <ul class="items">
+            <li><code>resolveAppTree</code> at boot in the browser</li>
+            <li>Inputs/attachments, error isolation per node</li>
+            <li>Tree inspector shipped as a plugin</li>
+          </ul>
+        </div>
+        <div class="l-box bts">
+          <h3>Extension tree + service graph</h3>
+          <ul class="items">
+            <li>Frontend tree mirrors this design (source of the lineage)</li>
+            <li>Backend service registry wires plugins to shared services</li>
+            <li>Dynamic features via module-federation remotes server</li>
+          </ul>
+        </div>
+
+        <div class="conn-row"><div></div><div class="conn"></div><div class="conn"></div></div>
+
+        <div class="l-tag">APIs / DI</div>
+        <div class="l-box ours">
+          <h3>ApiRef + ApiRegistry</h3>
+          <ul class="items">
+            <li>Storage, Notifications, Theme, AppTree, Catalog, Runtime</li>
+            <li>All browser-default implementations</li>
+            <li><code>useApi()</code> hooks, no cross-plugin imports</li>
+          </ul>
+        </div>
+        <div class="l-box bts">
+          <h3>ApiRef + ServiceRef</h3>
+          <ul class="items">
+            <li>Frontend ApiHolder over HTTP client APIs</li>
+            <li>Core services: identity, discovery, config, logger, database</li>
+            <li>Permissions framework, i18n, audit logging</li>
+          </ul>
+        </div>
+
+        <div class="conn-row"><div></div><div class="conn"></div><div class="conn"></div></div>
+
+        <div class="l-tag">Data</div>
+        <div class="l-box ours">
+          <h3>Browser-local only</h3>
+          <ul class="items">
+            <li><code>localStorage</code> buckets per plugin</li>
+            <li>In-memory artifact catalog, publishes SVG/JSON</li>
+            <li>Ephemeral, per-browser, private by construction</li>
+          </ul>
+        </div>
+        <div class="l-box bts">
+          <h3>Server-side everything</h3>
+          <ul class="items">
+            <li>Catalog entity store on Postgres, incremental ingestion</li>
+            <li>Search index, events bus, techdocs pipeline</li>
+            <li>Software catalog model: kinds, relations, annotations</li>
+          </ul>
+        </div>
+
+        <div class="conn-row"><div></div><div class="conn"></div><div class="conn"></div></div>
+
+        <div class="l-tag">Runtime / Infra</div>
+        <div class="l-box ours">
+          <h3>Static SPA</h3>
+          <ul class="items">
+            <li>Bun-only toolchain, 0.2 s builds</li>
+            <li>Any static host — deployed to GitHub Pages today</li>
+            <li>Config: JSON + localStorage merge at boot</li>
+          </ul>
+        </div>
+        <div class="l-box bts">
+          <h3>Node services</h3>
+          <ul class="items">
+            <li>yarn 4 + Node 24, Docker Compose (Postgres, Redis)</li>
+            <li><code>app-config.yaml</code> layering, k8s Helm charts</li>
+            <li>Commercial distro: Roadie</li>
+          </ul>
+        </div>
+      </div>
+      <p class="foot-note">Connectors read top-to-bottom: shell renders plugins, plugins attach to the tree, the tree resolves against the DI layer, which reads the data layer, which sits on the runtime.</p>
+    </div>
+
+    <div class="flows">
+      <div class="flow ours">
+        <h3>plugin-web boot sequence <span class="b b-ours">browser only</span></h3>
+        <ol class="steps">
+          <li><span class="n">1</span><span class="t"><b>Static bundle loads</b> from CDN/Pages — no server round-trips</span></li>
+          <li><span class="n">2</span><span class="t"><b>Runtime bridge installs</b> — React, SDK, UI Kit exposed for ESM plugins</span></li>
+          <li><span class="n">3</span><span class="t"><b>Config merges</b> — <code>app-config.json</code> + localStorage disabled-plugins union</span></li>
+          <li><span class="n">4</span><span class="t"><b>Runtime ESM plugins restore</b> from storage, hot-mounted with zero rebuild</span></li>
+          <li><span class="n">5</span><span class="t"><b>resolveAppTree</b> composes the extension tree client-side</span></li>
+          <li><span class="n">6</span><span class="t"><b>ApiRegistry injects</b> browser default APIs</span></li>
+          <li><span class="n">7</span><span class="t"><b>React mounts routes</b> behind per-plugin error boundaries</span></li>
+          <li><span class="n">8</span><span class="t"><b>Everything persists</b> through localStorage buckets — offline capable</span></li>
+        </ol>
+      </div>
+      <div class="flow bts">
+        <h3>Backstage boot sequence <span class="b b-bts">server required</span></h3>
+        <ol class="steps">
+          <li><span class="n">1</span><span class="t"><b>Node backend boots</b> — loads layered <code>app-config.yaml</code></span></li>
+          <li><span class="n">2</span><span class="t"><b>Service registry wires</b> backend plugins via ServiceRef dependency injection</span></li>
+          <li><span class="n">3</span><span class="t"><b>Core services start</b> — database, discovery, auth, logger, events</span></li>
+          <li><span class="n">4</span><span class="t"><b>Catalog ingests</b> entities from AWS/Azure/GCP/GitHub/GitLab providers into Postgres</span></li>
+          <li><span class="n">5</span><span class="t"><b>Browser loads the app</b> bundle served by the backend</span></li>
+          <li><span class="n">6</span><span class="t"><b>Auth session establishes</b> via OAuth/OIDC providers</span></li>
+          <li><span class="n">7</span><span class="t"><b>Extension tree + ApiHolder</b> resolve routes and frontend API clients</span></li>
+          <li><span class="n">8</span><span class="t"><b>Every page fetches</b> through the backend proxy — catalog, search, techdocs</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section aria-labelledby="s-matrix">
+    <h2 id="s-matrix">Capability matrix</h2>
+    <p class="lede">Row by row, what each platform actually ships today. Green = plugin-web advantage, amber = Backstage advantage, blue = parity by design.</p>
+    <table class="matrix">
+      <thead>
+        <tr><th scope="col">Capability</th><th scope="col">plugin-web</th><th scope="col">Backstage</th><th scope="col">Winner</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Frontend plugin model</td>
+          <td><code>createFrontendPlugin</code>, Blueprints, extension tree — production core of the platform</td>
+          <td>Identical DNA in <code>frontend-plugin-api</code>, but the new system is alpha and not production-recommended</td>
+          <td><span class="b b-parity">Parity by design</span></td>
+        </tr>
+        <tr>
+          <td>Runtime plugin install</td>
+          <td>Browser ESM, installed from code/URL, hot-mounted with zero rebuild and zero backend</td>
+          <td>Module federation remotes <em>served by a backend service</em> — needs <code>backend-dynamic-feature-service</code></td>
+          <td><span class="b b-ours">plugin-web</span></td>
+        </tr>
+        <tr>
+          <td>Backend plugins</td>
+          <td>None — the platform is web-only by charter</td>
+          <td>Full server-side plugin system with DI, lifecycle, and 100+ backend modules</td>
+          <td><span class="b b-bts">Backstage</span></td>
+        </tr>
+        <tr>
+          <td>Data persistence</td>
+          <td>localStorage buckets; in-memory artifact catalog; per-browser and ephemeral</td>
+          <td>Postgres catalog store, search index, events bus, techdocs build pipeline</td>
+          <td><span class="b b-bts">Backstage</span></td>
+        </tr>
+        <tr>
+          <td>Auth &amp; secrets</td>
+          <td>None — browser-only, nothing to protect</td>
+          <td>20+ auth provider modules, backend proxy for secret-safe third-party calls, sessions</td>
+          <td><span class="b b-bts">Backstage</span></td>
+        </tr>
+        <tr>
+          <td>Software catalog</td>
+          <td>Client-side artifact catalog (diagrams, documents) with SVG previews</td>
+          <td>Entity model (kinds, relations, annotations) with ingestion from 20+ provider modules</td>
+          <td><span class="b b-bts">Backstage</span></td>
+        </tr>
+        <tr>
+          <td>Scaffolding</td>
+          <td><code>bun run create-plugin</code> CLI — instant local workspace</td>
+          <td>Scaffolder: server-run workflow engine with a large action library</td>
+          <td><span class="b b-bts">Backstage</span></td>
+        </tr>
+        <tr>
+          <td>Permissions &amp; RBAC</td>
+          <td>None</td>
+          <td>Permission framework, policy modules, frontend/node/backend integration</td>
+          <td><span class="b b-bts">Backstage</span></td>
+        </tr>
+        <tr>
+          <td>Internationalization</td>
+          <td>None</td>
+          <td>Translation framework in core-plugin-api with per-plugin refs</td>
+          <td><span class="b b-bts">Backstage</span></td>
+        </tr>
+        <tr>
+          <td>Deployment</td>
+          <td>Static files on any CDN — this repo ships to GitHub Pages from Actions today</td>
+          <td>Docker images, k8s Helm charts, Docker Compose for Postgres + Redis</td>
+          <td><span class="b b-ours">plugin-web</span></td>
+        </tr>
+        <tr>
+          <td>Toolchain</td>
+          <td>Bun-only: installs in ~40 ms, builds in ~0.2 s, one runtime for everything</td>
+          <td>yarn 4 + Node 24 across 243 workspaces; minutes-scale cold installs</td>
+          <td><span class="b b-ours">plugin-web</span></td>
+        </tr>
+        <tr>
+          <td>Testing posture</td>
+          <td>Harness-first: isolated plugin test harness, 30 unit + 22 headless e2e, DOM-level UI audit in scripts</td>
+          <td>2,009 test files; frontend test-utils and backend test-utils packages</td>
+          <td><span class="b b-bts">Backstage</span> <span class="b b-parity">depth vs breadth</span></td>
+        </tr>
+        <tr>
+          <td>Ecosystem</td>
+          <td>4 first-party plugins, zero external dependencies beyond the stack</td>
+          <td>162 first-party plugin workspaces plus the community marketplace at backstage.io/plugins</td>
+          <td><span class="b b-bts">Backstage</span></td>
+        </tr>
+        <tr>
+          <td>Router flexibility</td>
+          <td>react-router 7 only</td>
+          <td>Adapters for react-router v6, v7, and TanStack Router</td>
+          <td><span class="b b-bts">Backstage</span></td>
+        </tr>
+        <tr>
+          <td>Offline &amp; privacy</td>
+          <td>Fully offline-capable; data never leaves the browser</td>
+          <td>Requires backend connectivity for nearly every page</td>
+          <td><span class="b b-ours">plugin-web</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="rule"></div>
+
+  <section aria-labelledby="s-bts">
+    <h2 id="s-bts">Where Backstage wins — and the advisory</h2>
+    <p class="lede">These are structural gaps, not bugs. Each advisory states the impact, why Backstage wins, and the cheapest sound move for plugin-web — including &ldquo;do not imitate.&rdquo;</p>
+    <ol class="advisory">
+      <li>
+        <span class="impact"><span class="b b-bts">Critical</span></span>
+        <div>
+          <h3>Persistence is per-browser</h3>
+          <p>localStorage is ephemeral and device-bound: clear the browser, lose every diagram and document. Backstage&rsquo;s Postgres-backed catalog survives users, devices, and years. This is the single biggest divide — a shared platform needs shared state.</p>
+          <div class="do"><b>Advisory:</b> keep <code>StorageApi</code> as the only write path (it already namespaces buckets) and add an <code>IndexedDB</code> driver behind it now; a remote sync adapter can slot in later without touching a single plugin. Do not bolt a database onto the shell.</div>
+        </div>
+      </li>
+      <li>
+        <span class="impact"><span class="b b-bts">Critical</span></span>
+        <div>
+          <h3>No auth, no backend proxy, no secrets</h3>
+          <p>Every real integration Backstage does through its backend — OAuth flows, proxying third-party APIs with credentials, service-to-service discovery — is impossible in a browser without leaking secrets. plugin-web cannot talk to anything private.</p>
+          <div class="do"><b>Advisory:</b> make the identity boundary explicit. Either the platform stays a zero-backend lab (current charter — fine, document it), or it grows one thin BFF that only proxies and authorizes. Growing a full backend re-creates Backstage with none of its ecosystem.</div>
+        </div>
+      </li>
+      <li>
+        <span class="impact"><span class="b b-bts">High</span></span>
+        <div>
+          <h3>No software catalog model</h3>
+          <p>Backstage&rsquo;s core value is the entity model — kinds, relations, annotations, ownership — ingested from 20+ providers. Our artifact catalog stores documents, not an inventory of the software estate, so it cannot answer &ldquo;who owns this service.&rdquo;</p>
+          <div class="do"><b>Advisory:</b> steal the schema, not the system. Give <code>ArtifactRecord</code> an entity-shaped extension (kind, owner, lifecycle, tags, relations) so exported data is catalog-ready and a future backend could adopt it as-is.</div>
+        </div>
+      </li>
+      <li>
+        <span class="impact"><span class="b b-bts">High</span></span>
+        <div>
+          <h3>Ecosystem gravity</h3>
+          <p>162 first-party plugin workspaces and a public marketplace mean integrations are a copy-paste away in Backstage. We ship 4 plugins; every need beyond them is greenfield. No roadmap closes a gap that size.</p>
+          <div class="do"><b>Advisory:</b> do not chase breadth. The niche is &ldquo;zero-backend plugin lab with instant authoring&rdquo; — where <code>create-plugin</code> plus the harness plus runtime ESM install beats Backstage&rsquo;s scaffolding loop by minutes. Win on time-to-plugin, not on plugin count.</div>
+        </div>
+      </li>
+      <li>
+        <span class="impact"><span class="b b-bts">Medium</span></span>
+        <div>
+          <h3>Multi-user concerns: permissions, i18n, audit</h3>
+          <p>RBAC policy modules, a translations framework, and audit logging come with Backstage&rsquo;s server surface. Ours has none, which is invisible while single-user and fatal the moment two users share state.</p>
+          <div class="do"><b>Advisory:</b> defer until a shared backend exists — then port as ApiRefs (<code>permissionApiRef</code>, <code>translationApiRef</code>) so plugins code against the same seams Backstage uses. Designing them now is speculative.</div>
+        </div>
+      </li>
+      <li>
+        <span class="impact"><span class="b b-bts">Medium</span></span>
+        <div>
+          <h3>Operational maturity</h3>
+          <p>Layered <code>app-config</code>, Docker Compose, Helm charts, OpenAPI utilities, a BEP proposal process, and a docs site at production scale. Ours has README + ADRs — appropriate for our size, but there is no production playbook at all.</p>
+          <div class="do"><b>Advisory:</b> adopt the documentation pattern, not the infrastructure: versioned ADRs for every architectural decision (already started) and an <code>app-config</code> precedence doc once config grows beyond two keys.</div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <div class="rule"></div>
+
+  <section aria-labelledby="s-ours">
+    <h2 id="s-ours">Where plugin-web wins</h2>
+    <div class="wins">
+      <div>
+        <h3>Deployment &amp; runtime</h3>
+        <ul>
+          <li><b>Zero backend, zero servers, zero cost</b>Static bundle on GitHub Pages or any CDN; Backstage needs Node services plus Postgres and Redis to render anything.</li>
+          <li><b>Zero-rebuild runtime plugins</b>Install a plugin from raw code in the browser and it hot-mounts instantly. Backstage&rsquo;s equivalent needs its federation backend and a remote server.</li>
+          <li><b>Fully offline &amp; private</b>No network after first load; user data never leaves the browser — a property Backstage structurally cannot offer.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Developer experience</h3>
+        <ul>
+          <li><b>Bun-only toolchain</b>~40 ms frozen installs, ~0.2 s builds, one runtime for install/build/test — versus yarn + Node across 243 workspaces.</li>
+          <li><b>Harness-first authoring</b>Every plugin is developed and tested in isolation before it touches the shell, with a first-class test harness package.</li>
+          <li><b>Measured UI quality</b>Token-driven UI Kit with headless e2e, DOM-level contrast/alignment audits, and a CSS regression guard wired into CI.</li>
+          <li><b>The new system, as production</b>This platform runs Backstage&rsquo;s alpha frontend architecture as its stable core — including the tree inspector and runtime loader Backstage ships as experiments.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section aria-labelledby="s-verdict">
+    <h2 id="s-verdict">Verdict</h2>
+    <div class="verdict">
+      <p><b>Backstage is an operating system for platform engineering; plugin-web is a distillation of its frontend plugin architecture into a zero-backend web runtime.</b> The extension tree, blueprints, and ApiRef dependency injection are deliberately the same design — which is exactly why the deltas below that layer are so clean to name: shared state, identity, and ecosystem live on servers, and we chose not to have one.</p>
+      <p>Adopt Backstage when the goal is a real internal developer platform — inventory of the software estate, SSO, integrations, search. Keep plugin-web when the constraint is the browser: instant plugin authoring, offline privacy, static hosting, and a runtime you can fully audit in a tab. The honest ceiling: as soon as two users must share data, plugin-web needs a backend, and at that point the right move is to adopt Backstage rather than re-implement it.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>Sources —</b> plugin-web: repo at <code>~/Desktop/plugin-web</code> (9 workspaces, 10,115 TS lines, 31 test files, 966 KB JS built Dec 2026). Backstage: shallow clone of <code>backstage/backstage</code> @ main (243 workspaces: 81 packages + 162 plugins, 217,093 TS lines, 2,009 test files, yarn 4.18.1 + Node 24, 515 MB). New-frontend-system alpha status quoted from <code>packages/frontend-dynamic-feature-loader/README.md</code>. Module-federation backend requirement from <code>backend-dynamic-feature-service</code> docs. Auth/catalog module counts from <code>plugins/</code> listing. Backstage browser bundle size not measured — marked as such.</p>
+    <p>Generated Dec 2026 · docs/backstage-comparison.html</p>
+  </footer>
+
+</div>
+</body>
+</html>

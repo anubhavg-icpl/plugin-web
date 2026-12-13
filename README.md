@@ -5,6 +5,9 @@
 ## Architecture
 
 See [`docs/architecture.md`](docs/architecture.md) and [`docs/adr/README.md`](docs/adr/README.md).
+For how this platform compares to Backstage itself — aligned architecture flow,
+capability matrix, and a ranked advisory — open
+[`docs/backstage-comparison.html`](docs/backstage-comparison.html).
 
 - **`packages/frontend-plugin-api`** — Public Plugin SDK (`createFrontendPlugin`, Blueprints, `ApiRef` DI, `RouteRef`, `ConfigReader`)
 - **`packages/frontend-app-api`** — Microkernel runtime (`resolveAppTree`, `ApiRegistry`, `RouteBinder`, browser-only default APIs, runtime browser ESM loader, `PluginErrorBoundary`)
