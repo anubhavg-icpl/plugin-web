@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // GitHub Pages project sites serve under /<repo>/; set VITE_BASE=/plugin-web/ for that build.
+  base: process.env.VITE_BASE ?? '/',
   server: {
     port: 5173,
   },
