@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Cpu, GitBranch, Layers, Puzzle, Route as RouteIcon, Settings2 } from 'lucide-react';
+import { Cpu, GitBranch, Layers, PlugZap, Puzzle, Route as RouteIcon, Settings2, Trash2 } from 'lucide-react';
 import {
   appTreeApiRef,
   configApiRef,
   notificationApiRef,
+  runtimePluginApiRef,
   storageApiRef,
   useApi,
   type AppTreeNodeInfo,
+  type RuntimePluginEntry,
 } from '@plugin-web/frontend-plugin-api';
 import {
   AlertBanner,
@@ -15,12 +17,81 @@ import {
   Card,
   CardHeader,
   CopyButton,
+  IconButton,
+  Input,
   PageHeader,
   PageShell,
   Tabs,
+  Textarea,
   TreeView,
   type TreeNode,
 } from '@plugin-web/ui-kit';
+
+const STARTER_RUNTIME_PLUGIN = `const { React, sdk, ui } = globalThis.__PLUGIN_WEB_RUNTIME__;
+const routeRef = sdk.createRouteRef({ id: 'scratchpad.main' });
+
+function ScratchpadPage() {
+  const storage = sdk.useApi(sdk.storageApiRef);
+  const notifs = sdk.useApi(sdk.notificationApiRef);
+  const [text, setText] = React.useState('');
+
+  React.useEffect(() => {
+    storage.forBucket('scratchpad').get('note').then((v) => {
+      if (typeof v === 'string') setText(v);
+    });
+  }, [storage]);
+
+  return React.createElement(
+    ui.PageShell,
+    null,
+    React.createElement(ui.PageHeader, {
+      title: 'Scratchpad (Runtime ESM Plugin)',
+      subtitle: 'Hot-loaded in the browser with zero rebuild and zero backend!',
+      actions: React.createElement(
+        ui.Button,
+        {
+          size: 'sm',
+          onClick: async () => {
+            await storage.forBucket('scratchpad').set('note', text);
+            notifs.post({ message: 'Scratchpad saved to browser storage', severity: 'success' });
+          },
+        },
+        'Save Note',
+      ),
+    }),
+    React.createElement(
+      ui.Card,
+      null,
+      React.createElement(ui.Textarea, {
+        label: 'Quick Notes',
+        rows: 8,
+        value: text,
+        onChange: (e) => setText(e.target.value),
+        placeholder: 'Write notes persisted in StorageApi...',
+      }),
+    ),
+  );
+}
+
+export default sdk.createFrontendPlugin({
+  id: 'scratchpad',
+  extensions: [
+    sdk.PageBlueprint.make({
+      name: 'main',
+      params: {
+        defaultPath: '/scratchpad',
+        defaultTitle: 'Scratchpad',
+        routeRef,
+        element: React.createElement(ScratchpadPage),
+      },
+    }),
+    sdk.NavItemBlueprint.make({
+      name: 'nav',
+      params: { routeRef, title: 'Scratchpad', order: 60 },
+    }),
+  ],
+});
+`;
 
 function toTreeNodes(node: AppTreeNodeInfo): TreeNode {
   const inputFolders: TreeNode[] = Array.from(node.attachments.entries()).map(([input, children]) => ({
@@ -46,9 +117,30 @@ export function PlatformInspectorPage() {
   const config = useApi(configApiRef);
   const storage = useApi(storageApiRef);
   const notifications = useApi(notificationApiRef);
+  const runtimePlugins = useApi(runtimePluginApiRef);
 
   const [selectedId, setSelectedId] = useState<string | null>(tree.root.id);
   const [disabledPlugins, setDisabledPlugins] = useState<string[]>([]);
+  const [runtimeEntries, setRuntimeEntries] = useState<RuntimePluginEntry[]>([]);
+  const [pluginUrl, setPluginUrl] = useState('');
+  const [pluginCode, setPluginCode] = useState(STARTER_RUNTIME_PLUGIN);
+  const [runtimeError, setRuntimeError] = useState<string | null>(null);
+  const [installing, setInstalling] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const refreshRuntime = () => {
+      void runtimePlugins.list().then((list) => {
+        if (active) setRuntimeEntries(list);
+      });
+    };
+    refreshRuntime();
+    const unsub = runtimePlugins.subscribe(refreshRuntime);
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [runtimePlugins]);
 
   useEffect(() => {
     let active = true;
@@ -95,6 +187,41 @@ export function PlatformInspectorPage() {
       severity: 'info',
       action: { label: 'Reload now', onClick: () => window.location.reload() },
     });
+  };
+
+  const installFromCode = async () => {
+    setInstalling(true);
+    setRuntimeError(null);
+    try {
+      const entry = await runtimePlugins.installFromCode(pluginCode);
+      notifications.post({
+        title: 'Runtime plugin activated',
+        message: `Loaded "${entry.id}" directly in browser — check the sidebar!`,
+        severity: 'success',
+      });
+    } catch (err) {
+      setRuntimeError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setInstalling(false);
+    }
+  };
+
+  const installFromUrl = async () => {
+    setInstalling(true);
+    setRuntimeError(null);
+    try {
+      const entry = await runtimePlugins.installFromUrl(pluginUrl);
+      setPluginUrl('');
+      notifications.post({
+        title: 'Remote ESM plugin activated',
+        message: `Loaded "${entry.id}" from URL.`,
+        severity: 'success',
+      });
+    } catch (err) {
+      setRuntimeError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setInstalling(false);
+    }
   };
 
   return (
@@ -236,6 +363,121 @@ export function PlatformInspectorPage() {
                   ))}
                 </div>
               </Card>
+            ),
+          },
+          {
+            value: 'runtime',
+            label: 'Runtime ESM',
+            icon: <PlugZap className="size-4" />,
+            count: runtimeEntries.length,
+            content: (
+              <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <Card className="flex flex-col gap-4">
+                  <CardHeader
+                    title="Hot-Load Browser ESM Plugin"
+                    description="Load an external ES module URL or paste inline ESM plugin code — zero rebuild required."
+                  />
+                  {runtimeError && (
+                    <AlertBanner variant="danger" title="Plugin load failed">
+                      {runtimeError}
+                    </AlertBanner>
+                  )}
+                  <div className="flex items-end gap-2">
+                    <div className="flex-1">
+                      <Input
+                        label="ES Module URL (HTTPS / relative)"
+                        size="sm"
+                        placeholder="https://example.com/my-plugin.js"
+                        value={pluginUrl}
+                        onChange={(e) => setPluginUrl(e.target.value)}
+                      />
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      loading={installing}
+                      disabled={!pluginUrl.trim()}
+                      onClick={() => void installFromUrl()}
+                    >
+                      Load URL
+                    </Button>
+                  </div>
+                  <Textarea
+                    label="Inline ES Module Plugin Code"
+                    rows={12}
+                    value={pluginCode}
+                    onChange={(e) => setPluginCode(e.target.value)}
+                    className="font-mono text-[12px]"
+                  />
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setPluginCode(STARTER_RUNTIME_PLUGIN)}
+                    >
+                      Reset Template
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      loading={installing}
+                      onClick={() => void installFromCode()}
+                    >
+                      Install &amp; Activate
+                    </Button>
+                  </div>
+                </Card>
+
+                <Card>
+                  <CardHeader
+                    title="Installed Runtime Plugins"
+                    description="Persisted in browser StorageApi and restored automatically on startup."
+                  />
+                  <div className="mt-4 flex flex-col gap-2">
+                    {runtimeEntries.length === 0 ? (
+                      <p className="text-[13px] text-fg-muted">
+                        No runtime ESM plugins installed yet. Click <strong>Install &amp; Activate</strong> on the left to test live hot-loading!
+                      </p>
+                    ) : (
+                      runtimeEntries.map((entry) => (
+                        <div
+                          key={entry.id}
+                          className="flex items-center justify-between gap-2 rounded-xl bg-subtle px-3.5 py-2.5"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[13px] font-semibold text-fg">{entry.id}</span>
+                              <Badge size="sm" tone={entry.error ? 'danger' : entry.enabled ? 'success' : 'neutral'}>
+                                {entry.error ? 'Error' : entry.enabled ? 'Active' : 'Disabled'}
+                              </Badge>
+                            </div>
+                            <div className="truncate text-[11.5px] text-fg-muted">
+                              {entry.error ?? `Source: ${entry.sourceType}`}
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              onClick={() => void runtimePlugins.toggle(entry.id)}
+                            >
+                              {entry.enabled ? 'Disable' : 'Enable'}
+                            </Button>
+                            <IconButton
+                              aria-label={`Uninstall ${entry.id}`}
+                              size="xs"
+                              variant="ghost"
+                              onClick={() => void runtimePlugins.uninstall(entry.id)}
+                            >
+                              <Trash2 className="size-3.5 text-danger-text" />
+                            </IconButton>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </Card>
+              </div>
             ),
           },
           {

@@ -6,6 +6,7 @@ import {
   themeApiRef,
   configApiRef,
   artifactCatalogApiRef,
+  runtimePluginApiRef,
   type StorageApi,
   type StorageBucket,
   type NotificationApi,
@@ -17,6 +18,8 @@ import {
   type ArtifactCatalogApi,
   type AnyApiFactory,
 } from '@plugin-web/frontend-plugin-api';
+
+import { DefaultRuntimePluginApi } from '../runtime/runtimePluginLoader';
 
 /** In-memory StorageApi (used in tests and as fallback when Web Storage is restricted). @public */
 export class MemoryStorageApi implements StorageApi {
@@ -336,6 +339,11 @@ export function createDefaultApiFactories(config: ConfigReader): AnyApiFactory[]
     createApiFactory(
       artifactCatalogApiRef,
       ({ storage }) => new DefaultArtifactCatalogApi(storage),
+      { storage: storageApiRef },
+    ),
+    createApiFactory(
+      runtimePluginApiRef,
+      ({ storage }) => new DefaultRuntimePluginApi(storage),
       { storage: storageApiRef },
     ),
     createApiFactory(notificationApiRef, new DefaultNotificationApi()),

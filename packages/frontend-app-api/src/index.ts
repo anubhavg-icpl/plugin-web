@@ -38,3 +38,11 @@ export {
   type ResolvedNavItem,
   type ResolvedSettingsSection,
 } from './createApp';
+export {
+  installRuntimeBridge,
+  validateRuntimePlugin,
+  loadRuntimePluginFromUrl,
+  loadRuntimePluginFromCode,
+  DefaultRuntimePluginApi,
+  type PluginWebRuntimeBridge,
+} from './runtime/runtimePluginLoader';

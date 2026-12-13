@@ -79,6 +79,7 @@ export {
   configApiRef,
   artifactCatalogApiRef,
   appTreeApiRef,
+  runtimePluginApiRef,
   type StorageApi,
   type StorageBucket,
   type NotificationApi,
@@ -90,6 +91,8 @@ export {
   type AppTreeNodeInfo,
   type AppTreeInfo,
   type AppTreeApi,
+  type RuntimePluginEntry,
+  type RuntimePluginApi,
 } from './apis/contracts';
 
 // Routing

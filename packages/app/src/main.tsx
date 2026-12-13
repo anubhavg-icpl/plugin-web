@@ -2,9 +2,14 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import '@plugin-web/ui-kit/styles.css';
-import { createApp } from '@plugin-web/frontend-app-api';
+import * as uiKit from '@plugin-web/ui-kit';
+import {
+  BrowserStorageApi,
+  DefaultRuntimePluginApi,
+  installRuntimeBridge,
+} from '@plugin-web/frontend-app-api';
 import { plugins } from './plugins';
-import { AppRoot } from './AppShell';
+import { DynamicAppHost } from './DynamicAppHost';
 
 async function loadAppConfig(): Promise<Record<string, unknown>> {
   let base: Record<string, unknown> = {};
@@ -17,7 +22,6 @@ async function loadAppConfig(): Promise<Record<string, unknown>> {
     // Fallback to empty defaults when running in static offline preview
   }
 
-  // Merge user runtime plugin preferences stored by Platform Inspector
   let storedDisabled: string[] = [];
   try {
     const raw = window.localStorage.getItem('plugin-web:app-settings:disabledPlugins');
@@ -45,13 +49,26 @@ async function loadAppConfig(): Promise<Record<string, unknown>> {
 }
 
 async function bootstrap() {
+  // Expose React + SDK + UI Kit bridge for zero-rebuild external browser ESM plugins
+  installRuntimeBridge({ ui: uiKit });
+
   const config = await loadAppConfig();
-  const app = createApp({ plugins, config });
+  const storage = new BrowserStorageApi();
+  const runtimePlugins = new DefaultRuntimePluginApi(
+    storage,
+    new Set(plugins.map((p) => p.id)),
+  );
+  await runtimePlugins.restoreAll();
 
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <BrowserRouter>
-        <AppRoot app={app} />
+        <DynamicAppHost
+          builtinPlugins={plugins}
+          config={config}
+          storage={storage}
+          runtimePlugins={runtimePlugins}
+        />
       </BrowserRouter>
     </StrictMode>,
   );
