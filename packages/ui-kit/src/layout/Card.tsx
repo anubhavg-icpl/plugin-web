@@ -34,7 +34,7 @@ export function CardHeader({ title, description, action, className = '' }: CardH
   return (
     <div className={`flex items-start justify-between gap-4 ${className}`}>
       <div className="min-w-0">
-        <h3 className="text-[15px] font-semibold leading-5 text-fg">{title}</h3>
+        <h2 className="text-[15px] font-semibold leading-5 text-fg">{title}</h2>
         {description && <p className="mt-1 text-[13px] leading-[18px] text-fg-muted">{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}

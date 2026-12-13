@@ -39,7 +39,7 @@ export interface EmptyStateProps {
   /** Center for a panel or page; start for a column or a narrow sidebar. */
   align?: "center" | "start";
   /** Heading element for the title, to fit the page outline. */
-  headingAs?: "h2" | "h3" | "h4";
+  headingAs?: "h1" | "h2" | "h3" | "h4";
   size?: "sm" | "md";
   /** Extra content under the actions, such as a help link. */
   children?: ReactNode;
@@ -124,7 +124,7 @@ export function EmptyState({
   primaryAction,
   secondaryAction,
   align = "center",
-  headingAs: Heading = "h3",
+  headingAs: Heading = "h2",
   size = "md",
   children,
   className = "",

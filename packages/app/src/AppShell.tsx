@@ -233,6 +233,7 @@ function ShellChrome({ app }: AppShellProps) {
                 <div className="flex h-full items-center justify-center p-6">
                   <EmptyState
                     meta="404"
+                    headingAs="h1"
                     title="Page not found"
                     description={`No active plugin registered a route at "${location.pathname}".`}
                     primaryAction={{
