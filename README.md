@@ -48,3 +48,17 @@ bun run create-plugin -- my-plugin     # Scaffold a new plug-and-play plugin pac
   `shots/`, and `bun run audit:ui` runs the DOM-level audit (contrast ratios,
   grid alignment, horizontal overflow, heading order, focus visibility, touch
   targets) across all pages. First Playwright run needs `npx playwright install chromium`.
+
+## Deployment
+
+Pushes to `main` deploy the static SPA to **GitHub Pages** via
+[`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml): the
+build runs with `VITE_BASE=/plugin-web/`, and `index.html` is copied to
+`404.html` so deep links like `/plugin-web/diagrams` boot the app (Pages has no
+SPA fallback of its own). Enable it once under **Settings → Pages → Source:
+GitHub Actions**. To preview the Pages build locally:
+
+```sh
+VITE_BASE=/plugin-web/ bun run build && cp packages/app/dist/index.html packages/app/dist/404.html
+cd packages/app && VITE_BASE=/plugin-web/ bun run preview   # serves http://localhost:4173/plugin-web/
+```
